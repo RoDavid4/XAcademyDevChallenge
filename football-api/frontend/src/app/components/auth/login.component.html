@@ -1,0 +1,32 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h2>Iniciar Sesión</h2>
+      <p>Ingresá a la base de datos de jugadores</p>
+    </div>
+    
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label>Usuario</label>
+        <input type="text" formControlName="username" placeholder="Tu usuario">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" formControlName="password" placeholder="Tu contraseña">
+      </div>
+      
+      <div *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</div>
+      
+      <button type="submit" class="btn-auth" [disabled]="loginForm.invalid || loading">
+        {{ loading ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+    
+    <div class="auth-footer">
+      <p>¿No tenés cuenta? <a routerLink="/register">Registrate acá</a></p>
+      <div class="admin-hint">
+        <small>Credenciales de prueba: admin / admin123</small>
+      </div>
+    </div>
+  </div>
+</div>

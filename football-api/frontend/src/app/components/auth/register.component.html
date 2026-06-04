@@ -1,0 +1,31 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <h2>Crear Cuenta</h2>
+      <p>Únete para visualizar los jugadores</p>
+    </div>
+    
+    <div *ngIf="successMsg" class="success-msg">{{ successMsg }}</div>
+    
+    <form *ngIf="!successMsg" [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="auth-form">
+      <div class="form-group">
+        <label>Usuario</label>
+        <input type="text" formControlName="username" placeholder="Tu usuario">
+      </div>
+      <div class="form-group">
+        <label>Contraseña</label>
+        <input type="password" formControlName="password" placeholder="Mínimo 6 caracteres">
+      </div>
+      
+      <div *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</div>
+      
+      <button type="submit" class="btn-auth" [disabled]="registerForm.invalid || loading">
+        {{ loading ? 'Creando...' : 'Crear Cuenta' }}
+      </button>
+    </form>
+    
+    <div class="auth-footer">
+      <p>¿Ya tenés cuenta? <a routerLink="/login">Iniciá sesión acá</a></p>
+    </div>
+  </div>
+</div>

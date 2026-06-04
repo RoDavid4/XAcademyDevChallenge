@@ -1,0 +1,60 @@
+<div class="list-container">
+  <header class="header">
+    <h1>Listado de Jugadores</h1>
+    <div class="header-actions">
+      <button class="btn-logout" (click)="logout()">Cerrar Sesión</button>
+      <button class="btn-export" (click)="exportCsv()">Descargar CSV</button>
+      <button *ngIf="isAdmin" class="btn-create" (click)="createPlayer()">Crear Nuevo Jugador</button>
+    </div>
+  </header>
+
+  <section class="filters">
+    <input type="text" [(ngModel)]="filterName" placeholder="Buscar por nombre..." (keyup.enter)="applyFilters()">
+    <input type="text" [(ngModel)]="filterClub" placeholder="Buscar por club..." (keyup.enter)="applyFilters()">
+    <input type="text" [(ngModel)]="filterPosition" placeholder="Posición (ej: ST, CB)..." (keyup.enter)="applyFilters()">
+    <button class="btn-filter" (click)="applyFilters()">Filtrar</button>
+  </section>
+
+  <div class="table-wrapper">
+    <div *ngIf="loading" class="loading-state">Cargando jugadores...</div>
+    <table class="player-table" *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Club</th>
+          <th>Posiciones</th>
+          <th>Nacionalidad</th>
+          <th>Edad</th>
+          <th>Valoración</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of players">
+          <td>{{ p.id }}</td>
+          <td>{{ p.long_name }}</td>
+          <td>{{ p.club_name }}</td>
+          <td>
+            <span class="badge">{{ p.player_positions }}</span>
+          </td>
+          <td>{{ p.nationality_name }}</td>
+          <td>{{ p.age }}</td>
+          <td><div class="rating-circle">{{ p.overall }}</div></td>
+          <td>
+            <button class="btn-detail" (click)="viewDetail(p.id)">Ver Perfil</button>
+          </td>
+        </tr>
+        <tr *ngIf="players.length === 0">
+          <td colspan="8" class="empty-state">No se encontraron jugadores.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="pagination">
+    <button [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">Anterior</button>
+    <span class="page-info">Página {{ currentPage }} de {{ totalPages || 1 }} (Total: {{ totalItems }})</span>
+    <button [disabled]="currentPage === totalPages || totalPages === 0" (click)="goToPage(currentPage + 1)">Siguiente</button>
+  </footer>
+</div>

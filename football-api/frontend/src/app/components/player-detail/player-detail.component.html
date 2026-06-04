@@ -1,0 +1,77 @@
+<div class="detail-container">
+  <div class="header">
+    <button class="btn-back" (click)="goBack()">
+      &larr; Volver al Listado
+    </button>
+    <button class="btn-edit" *ngIf="!loading && player && isAdmin" (click)="editProfile()">
+      Editar Perfil
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando información del jugador...</p>
+  </div>
+
+  <div *ngIf="!loading && player" class="profile-card">
+    <div class="profile-info">
+      <div class="profile-header">
+        <div class="rating-badge">
+          <span>{{ player.overall }}</span>
+          <small>OVR</small>
+        </div>
+        <div class="name-title">
+          <h1>{{ player.long_name }}</h1>
+          <h2>{{ player.club_name }}</h2>
+        </div>
+      </div>
+      
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Nacionalidad</label>
+          <p>{{ player.nationality_name }}</p>
+        </div>
+        <div class="info-item">
+          <label>Posiciones</label>
+          <p class="positions">
+            <span class="badge">{{ player.player_positions }}</span>
+          </p>
+        </div>
+        <div class="info-item">
+          <label>Edad</label>
+          <p>{{ player.age }} años</p>
+        </div>
+        <div class="info-item">
+          <label>Versión FIFA</label>
+          <p>FIFA {{ player.fifa_version }}</p>
+        </div>
+      </div>
+
+      <div class="stats-text-block">
+        <h3>Estadísticas Numéricas</h3>
+        <div class="stats-grid">
+          <div class="stat-badge" *ngFor="let stat of currentStats; let i = index">
+            <span class="stat-label">{{ currentLabels[i] }}</span>
+            <span class="stat-value" [ngClass]="getStatColor(stat)">{{ stat }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="radar-container">
+      <h3>Atributos Clave</h3>
+      <div class="chart-wrapper">
+        <canvas baseChart
+          [data]="radarChartData"
+          [options]="radarChartOptions"
+          [type]="radarChartType">
+        </canvas>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!loading && !player" class="error-state">
+    <h2>Jugador no encontrado</h2>
+    <p>No se pudo cargar la información del jugador solicitado.</p>
+  </div>
+</div>

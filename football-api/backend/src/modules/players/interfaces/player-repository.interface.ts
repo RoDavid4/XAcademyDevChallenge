@@ -1,0 +1,11 @@
+import { Player } from '../entities/player.entity';
+import { GetPlayersFilterDto } from '../dto/get-players-filter.dto';
+
+export interface IPlayerRepository {
+  findAll(): Promise<Player[]>;
+  findOneById(id: number): Promise<Player | undefined>;
+  findAllPaginated(filters: GetPlayersFilterDto): Promise<{ rows: Player[]; count: number }>;
+  findAllForExport(filters: GetPlayersFilterDto): Promise<Player[]>;
+  update(id: number, data: any): Promise<Player | undefined>;
+  create(data: any): Promise<Player>;
+}

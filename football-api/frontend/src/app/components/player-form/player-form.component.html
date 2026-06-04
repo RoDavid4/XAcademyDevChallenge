@@ -1,0 +1,130 @@
+<div class="edit-container">
+  <div class="header">
+    <button class="btn-cancel" (click)="cancel()">
+      &larr; Cancelar
+    </button>
+    <h2>{{ isEditMode ? 'Editar Perfil de Jugador' : 'Crear Nuevo Jugador' }}</h2>
+  </div>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando información del jugador...</p>
+  </div>
+
+  <form *ngIf="!loading && editForm" [formGroup]="editForm" (ngSubmit)="save()" class="edit-form">
+    
+    <section class="form-section">
+      <h3>Información General</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre Completo</label>
+          <input type="text" formControlName="long_name" placeholder="Ej: Lionel Messi">
+        </div>
+        <div class="form-group">
+          <label>Club</label>
+          <input type="text" formControlName="club_name" placeholder="Ej: Inter Miami CF">
+        </div>
+        <div class="form-group">
+          <label>Nacionalidad</label>
+          <input type="text" formControlName="nationality_name" placeholder="Ej: Argentina">
+        </div>
+        <div class="form-group">
+          <label>Edad</label>
+          <input type="number" formControlName="age" min="15" max="50">
+        </div>
+        <div class="form-group">
+          <label>Versión FIFA</label>
+          <select formControlName="fifa_version" class="custom-select">
+            <option *ngFor="let ver of fifaVersions" [value]="ver">FIFA {{ ver }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Calificación General (OVR)</label>
+          <input type="number" formControlName="overall" min="1" max="99">
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h3>Posiciones</h3>
+      <p class="section-desc">Selecciona las posiciones en las que se desempeña el jugador. La posición 'GK' (Arquero) es exclusiva.</p>
+      <div class="positions-grid">
+        <label *ngFor="let pos of availablePositions" class="checkbox-label" [class.disabled]="isPositionDisabled(pos)">
+          <input type="checkbox" 
+                 [value]="pos" 
+                 (change)="togglePosition(pos, $event)" 
+                 [checked]="isPositionSelected(pos)" 
+                 [disabled]="isPositionDisabled(pos)">
+          {{ pos }}
+        </label>
+      </div>
+      <div *ngIf="editForm.get('player_positions')?.invalid && editForm.get('player_positions')?.touched" class="error-msg">
+        Debe seleccionar al menos una posición.
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h3>Atributos Clave</h3>
+      
+      <div class="form-grid" *ngIf="!isGk">
+        <div class="form-group">
+          <label>Ritmo</label>
+          <input type="number" formControlName="pace" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Tiro</label>
+          <input type="number" formControlName="shooting" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Pase</label>
+          <input type="number" formControlName="passing" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Regate</label>
+          <input type="number" formControlName="dribbling" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Defensa</label>
+          <input type="number" formControlName="defending" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Físico</label>
+          <input type="number" formControlName="physic" min="1" max="99">
+        </div>
+      </div>
+
+      <div class="form-grid" *ngIf="isGk">
+        <div class="form-group">
+          <label>Estirada (DIV)</label>
+          <input type="number" formControlName="goalkeeping_diving" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Parada (HAN)</label>
+          <input type="number" formControlName="goalkeeping_handling" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Saque (KIC)</label>
+          <input type="number" formControlName="goalkeeping_kicking" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Reflejos (REF)</label>
+          <input type="number" formControlName="goalkeeping_reflexes" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Velocidad (SPD)</label>
+          <input type="number" formControlName="goalkeeping_speed" min="1" max="99">
+        </div>
+        <div class="form-group">
+          <label>Posición (POS)</label>
+          <input type="number" formControlName="goalkeeping_positioning" min="1" max="99">
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-save" [disabled]="editForm.invalid || saving">
+        {{ saving ? 'Guardando...' : (isEditMode ? 'Guardar Cambios' : 'Crear Jugador') }}
+      </button>
+    </div>
+  </form>
+</div>
