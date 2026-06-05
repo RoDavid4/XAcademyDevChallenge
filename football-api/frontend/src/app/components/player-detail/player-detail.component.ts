@@ -59,6 +59,25 @@ export class PlayerDetailComponent implements OnInit {
   };
   public radarChartType: ChartType = 'radar';
 
+  public timelineChartType: ChartType = 'line';
+  public timelineChartOptions: ChartConfiguration['options'] = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: true, position: 'bottom' }
+    },
+    scales: {
+      y: {
+        min: 0,
+        max: 100
+      }
+    }
+  };
+  public timelineChartData: ChartData<'line'> = {
+    labels: [],
+    datasets: []
+  };
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -109,11 +128,64 @@ export class PlayerDetailComponent implements OnInit {
           ]
         };
         
+        this.loadTimeline(data.long_name);
+        
         this.loading = false;
       },
       error: (err) => {
         console.error('Error fetching player', err);
         this.loading = false;
+      }
+    });
+  }
+
+  loadTimeline(name: string): void {
+    this.playersService.getPlayerTimeline(name).subscribe({
+      next: (data) => {
+        if (!data || data.length === 0) return;
+        
+        const labels = data.map(d => d.fifa_version);
+        const isGk = data[0].is_gk;
+
+        let datasets: any[] = [
+          {
+            data: data.map(d => d.overall),
+            label: 'Overall',
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+            fill: true,
+            borderWidth: 3,
+            tension: 0.3
+          }
+        ];
+
+        if (isGk) {
+          datasets.push(
+            { data: data.map(d => d.gk_diving), label: 'Estirada (DIV)', borderColor: '#3b82f6', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.gk_handling), label: 'Parada (HAN)', borderColor: '#ef4444', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.gk_kicking), label: 'Saque (KIC)', borderColor: '#f59e0b', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.gk_reflexes), label: 'Reflejos (REF)', borderColor: '#8b5cf6', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.gk_speed), label: 'Velocidad (SPD)', borderColor: '#64748b', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.gk_positioning), label: 'Posición (POS)', borderColor: '#d946ef', borderWidth: 2, tension: 0.3, hidden: true }
+          );
+        } else {
+          datasets.push(
+            { data: data.map(d => d.pace), label: 'Ritmo', borderColor: '#3b82f6', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.shooting), label: 'Tiro', borderColor: '#ef4444', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.passing), label: 'Pase', borderColor: '#f59e0b', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.dribbling), label: 'Regate', borderColor: '#8b5cf6', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.defending), label: 'Defensa', borderColor: '#64748b', borderWidth: 2, tension: 0.3, hidden: true },
+            { data: data.map(d => d.physic), label: 'Físico', borderColor: '#d946ef', borderWidth: 2, tension: 0.3, hidden: true }
+          );
+        }
+
+        this.timelineChartData = {
+          labels,
+          datasets
+        };
+      },
+      error: (err) => {
+        console.error('Error fetching player timeline', err);
       }
     });
   }

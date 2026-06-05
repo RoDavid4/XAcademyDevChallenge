@@ -60,6 +60,10 @@ export class PlayersService {
     return this.http.get<Player>(`${this.apiUrl}/${id}`);
   }
 
+  getPlayerTimeline(name: string): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/timeline`, { params: { name } });
+  }
+
   updatePlayer(id: number, data: Partial<Player>): Observable<Player> {
     return this.http.patch<Player>(`${this.apiUrl}/${id}`, data);
   }

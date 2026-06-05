@@ -39,6 +39,14 @@ export class SequelizePlayerRepository implements IPlayerRepository {
     return this.mapToEntity(model);
   }
 
+  async findTimelineByName(name: string): Promise<Player[]> {
+    const playerList = await this.playerModel.findAll({
+      where: { longName: name },
+      order: [['fifaVersion', 'ASC']]
+    });
+    return playerList.map((x) => this.mapToEntity(x));
+  }
+
   async findAllPaginated(filters: GetPlayersFilterDto): Promise<{ rows: Player[]; count: number }> {
     const { page = 1, limit = 10, long_name, club_name, player_positions } = filters;
     const offset = (page - 1) * limit;

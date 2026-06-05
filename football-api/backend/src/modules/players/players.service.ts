@@ -16,6 +16,41 @@ export class PlayersService {
     return this.playerRepository.findOneById(id);
   }
 
+  async getPlayerTimeline(name: string) {
+    const fixedName = Buffer.from(name, 'utf8').toString('latin1');
+    const players = await this.playerRepository.findTimelineByName(fixedName);
+    
+    return players.map(p => {
+      const isGk = p.player_positions && p.player_positions.includes('GK');
+      
+      if (isGk) {
+        return {
+          fifa_version: p.fifa_version,
+          overall: p.overall,
+          is_gk: true,
+          gk_diving: p.goalkeeping_diving,
+          gk_handling: p.goalkeeping_handling,
+          gk_kicking: p.goalkeeping_kicking,
+          gk_reflexes: p.goalkeeping_reflexes,
+          gk_speed: p.goalkeeping_speed,
+          gk_positioning: p.goalkeeping_positioning
+        };
+      }
+
+      return {
+        fifa_version: p.fifa_version,
+        overall: p.overall,
+        is_gk: false,
+        pace: p.pace,
+        shooting: p.shooting,
+        passing: p.passing,
+        dribbling: p.dribbling,
+        defending: p.defending,
+        physic: p.physic
+      };
+    });
+  }
+
   async updatePlayer(id: number, data: any): Promise<Player | undefined> {
     return this.playerRepository.update(id, data);
   }

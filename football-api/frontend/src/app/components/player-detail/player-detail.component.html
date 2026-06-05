@@ -70,6 +70,18 @@
     </div>
   </div>
 
+  <div *ngIf="!loading && player" class="timeline-section">
+    <h3>Timeline Histórico</h3>
+    <div class="timeline-wrapper">
+      <canvas baseChart
+        *ngIf="timelineChartData.labels?.length"
+        [data]="timelineChartData"
+        [options]="timelineChartOptions"
+        [type]="timelineChartType">
+      </canvas>
+    </div>
+  </div>
+
   <div *ngIf="!loading && !player" class="error-state">
     <h2>Jugador no encontrado</h2>
     <p>No se pudo cargar la información del jugador solicitado.</p>

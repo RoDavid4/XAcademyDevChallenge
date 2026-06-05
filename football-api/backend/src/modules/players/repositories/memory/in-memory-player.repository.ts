@@ -21,6 +21,12 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
     );
   }
 
+  async findTimelineByName(name: string): Promise<Player[]> {
+    const matched = this.players.filter((p) => p.long_name === name);
+    matched.sort((a, b) => a.fifa_version.localeCompare(b.fifa_version));
+    return matched;
+  }
+
   async findAllPaginated(filters: GetPlayersFilterDto): Promise<{ rows: Player[]; count: number }> {
     // Basic mock logic for in-memory repo
     return Promise.resolve({ rows: [...this.players], count: this.players.length });

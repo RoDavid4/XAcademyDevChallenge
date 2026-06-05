@@ -50,6 +50,18 @@ export class PlayersController {
     res.status(HttpStatus.OK).send(Buffer.from(csvContent, 'utf8'));
   }
 
+  @Get('timeline')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get historical timeline for a player by name' })
+  @ApiResponse({ status: 200, description: 'Player historical timeline' })
+  @ApiResponse({ status: 400, description: 'Bad Request' })
+  async getPlayerTimeline(@Query('name') name: string) {
+    if (!name) {
+      throw new BadRequestException('El parámetro name es requerido.');
+    }
+    return this.playersService.getPlayerTimeline(name);
+  }
+
   @Get()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Get paginated list of players' })
