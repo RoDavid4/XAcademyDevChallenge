@@ -26,6 +26,19 @@ export class SequelizePlayerRepository implements IPlayerRepository {
     return this.mapToEntity(model);
   }
 
+  async findOneByCriteria(long_name: string, club_name: string, fifa_version: string): Promise<Player | undefined> {
+    const whereClause: any = {
+      longName: long_name,
+      fifaVersion: fifa_version
+    };
+    if (club_name) {
+      whereClause.clubName = club_name;
+    }
+    const model = await this.playerModel.findOne({ where: whereClause });
+    if (!model) return undefined;
+    return this.mapToEntity(model);
+  }
+
   async findAllPaginated(filters: GetPlayersFilterDto): Promise<{ rows: Player[]; count: number }> {
     const { page = 1, limit = 10, long_name, club_name, player_positions } = filters;
     const offset = (page - 1) * limit;
@@ -82,9 +95,7 @@ export class SequelizePlayerRepository implements IPlayerRepository {
     if (data.long_name !== undefined) updates.longName = data.long_name;
     if (data.club_name !== undefined) updates.clubName = data.club_name;
     if (data.fifa_version !== undefined) {
-      let v = data.fifa_version;
-      if (!v.includes('.0')) v += '.0';
-      updates.fifaVersion = v;
+      updates.fifaVersion = data.fifa_version;
     }
     if (data.player_positions !== undefined) updates.playerPositions = data.player_positions;
     if (data.nationality_name !== undefined) updates.nationalityName = data.nationality_name;
@@ -109,8 +120,7 @@ export class SequelizePlayerRepository implements IPlayerRepository {
   }
 
   async create(data: any): Promise<Player> {
-    let version = data.fifa_version || '24.0';
-    if (!version.includes('.0')) version += '.0';
+    let version = data.fifa_version || 'FIFA 24';
 
     const payload = {
       fifaVersion: version,

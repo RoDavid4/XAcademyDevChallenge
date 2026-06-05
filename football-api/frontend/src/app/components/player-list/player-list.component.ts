@@ -28,6 +28,9 @@ export class PlayerListComponent implements OnInit {
   
   loading = false;
   isAdmin = false;
+  
+  uploadingCsv = false;
+  uploadResult: { success: number; failed: number } | null = null;
 
   constructor(
     private playersService: PlayersService,
@@ -102,5 +105,30 @@ export class PlayerListComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
+  }
+
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
+        alert('Por favor, selecciona un archivo CSV válido.');
+        return;
+      }
+      this.uploadingCsv = true;
+      this.uploadResult = null;
+      this.playersService.uploadCsv(file).subscribe({
+        next: (res) => {
+          this.uploadingCsv = false;
+          this.uploadResult = res;
+          this.applyFilters();
+        },
+        error: (err) => {
+          console.error('Error uploading CSV', err);
+          this.uploadingCsv = false;
+          alert('Error al procesar el archivo CSV.');
+        }
+      });
+      event.target.value = null;
+    }
   }
 }

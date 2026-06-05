@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { IPlayerRepository } from './interfaces/player-repository.interface';
 import { Player } from './entities/player.entity';
 import { GetPlayersFilterDto } from './dto/get-players-filter.dto';
+import { Readable } from 'stream';
+import * as csvParser from 'csv-parser';
 
 @Injectable()
 export class PlayersService {
@@ -91,5 +93,55 @@ export class PlayersService {
     });
     
     return '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  }
+
+  async uploadCsv(file: Express.Multer.File): Promise<{ success: number; failed: number }> {
+    let successCount = 0;
+    let failedCount = 0;
+
+    const stream = Readable.from(file.buffer).pipe(csvParser());
+
+    for await (const row of stream) {
+      try {
+        let fifaVer = String(row.fifa_version || 'FIFA 24');
+        if (fifaVer.includes('.0')) {
+          fifaVer = fifaVer.replace('.0', '');
+        }
+
+        const createDto = {
+          fifa_version: fifaVer,
+          long_name: row.long_name,
+          club_name: row.club_name,
+          player_positions: row.player_positions,
+          nationality_name: row.nationality_name,
+          age: parseInt(row.age, 10),
+          overall: parseInt(row.overall, 10),
+          pace: parseInt(row.pace, 10) || null,
+          shooting: parseInt(row.shooting, 10) || null,
+          passing: parseInt(row.passing, 10) || null,
+          dribbling: parseInt(row.dribbling, 10) || null,
+          defending: parseInt(row.defending, 10) || null,
+          physic: parseInt(row.physic, 10) || null,
+          goalkeeping_diving: parseInt(row.goalkeeping_diving, 10) || null,
+          goalkeeping_handling: parseInt(row.goalkeeping_handling, 10) || null,
+          goalkeeping_kicking: parseInt(row.goalkeeping_kicking, 10) || null,
+          goalkeeping_positioning: parseInt(row.goalkeeping_positioning, 10) || null,
+          goalkeeping_reflexes: parseInt(row.goalkeeping_reflexes, 10) || null,
+          goalkeeping_speed: parseInt(row.goalkeeping_speed, 10) || null,
+        };
+
+        if (!createDto.long_name || !createDto.club_name || isNaN(createDto.age) || isNaN(createDto.overall)) {
+          throw new Error('Faltan datos obligatorios o son inválidos');
+        }
+
+        await this.createPlayer(createDto);
+        successCount++;
+      } catch (err) {
+        console.error('Error procesando fila:', (err as Error).message, row);
+        failedCount++;
+      }
+    }
+
+    return { success: successCount, failed: failedCount };
   }
 }

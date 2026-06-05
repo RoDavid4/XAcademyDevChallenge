@@ -10,7 +10,15 @@ export class InMemoryPlayerRepository implements IPlayerRepository {
   }
 
   async findOneById(id: number): Promise<Player | undefined> {
-    return Promise.resolve(this.players.find((p) => p.id === id));
+    return this.players.find((p) => p.id === id);
+  }
+
+  async findOneByCriteria(long_name: string, club_name: string, fifa_version: string): Promise<Player | undefined> {
+    return this.players.find(p => 
+      p.long_name === long_name && 
+      p.fifa_version === fifa_version && 
+      (club_name ? p.club_name === club_name : true)
+    );
   }
 
   async findAllPaginated(filters: GetPlayersFilterDto): Promise<{ rows: Player[]; count: number }> {

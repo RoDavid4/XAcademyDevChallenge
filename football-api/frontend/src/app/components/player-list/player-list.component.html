@@ -2,11 +2,23 @@
   <header class="header">
     <h1>Listado de Jugadores</h1>
     <div class="header-actions">
-      <button class="btn-logout" (click)="logout()">Cerrar Sesión</button>
-      <button class="btn-export" (click)="exportCsv()">Descargar CSV</button>
-      <button *ngIf="isAdmin" class="btn-create" (click)="createPlayer()">Crear Nuevo Jugador</button>
+      <button *ngIf="isAdmin" class="btn btn-create" (click)="createPlayer()">Crear Nuevo Jugador</button>
+      
+      <div *ngIf="isAdmin" class="upload-container">
+        <label for="csvUpload" class="btn btn-upload" [class.disabled]="uploadingCsv">
+          {{ uploadingCsv ? 'Procesando...' : 'Importar CSV' }}
+        </label>
+        <input type="file" id="csvUpload" accept=".csv" (change)="onFileSelected($event)" [disabled]="uploadingCsv" class="hidden-input">
+      </div>
+
+      <button class="btn btn-export" (click)="exportCsv()">Descargar CSV</button>
+      <button class="btn btn-logout" (click)="logout()">Cerrar Sesión</button>
     </div>
   </header>
+
+  <div *ngIf="uploadResult" class="upload-summary">
+    <strong>Resumen de importación:</strong> {{ uploadResult.success }} registros importados exitosamente, {{ uploadResult.failed }} ignorados por fallos de formato.
+  </div>
 
   <section class="filters">
     <input type="text" [(ngModel)]="filterName" placeholder="Buscar por nombre..." (keyup.enter)="applyFilters()">
