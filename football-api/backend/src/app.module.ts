@@ -5,6 +5,7 @@ import { SequelizeModule } from '@nestjs/sequelize';
 import sequelizeConfig from './config/sequelize.config';
 import { PlayersModule } from './modules/players/players.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { IaModule } from './modules/ia/ia.module';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { AuthModule } from './modules/auth/auth.module';
       envFilePath: '.env',
     }),
     SequelizeModule.forRoot(sequelizeConfig),
+    IaModule,
     PlayersModule,
     AuthModule,
   ],

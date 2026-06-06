@@ -64,6 +64,18 @@ export class PlayersService {
     return this.http.get<any[]>(`${this.apiUrl}/timeline`, { params: { name } });
   }
 
+  generateAiAnalysis(id: number): Observable<{ analysis: string }> {
+    return this.http.post<{ analysis: string }>(`${this.apiUrl}/${id}/ai-analysis`, {});
+  }
+
+  getAiStatus(): Observable<{ installed: boolean }> {
+    return this.http.get<{ installed: boolean }>(`${this.apiUrl}/ai/status`);
+  }
+
+  installAiModel(): Observable<any> {
+    return this.http.post(`${this.apiUrl}/ai/install`, {});
+  }
+
   updatePlayer(id: number, data: Partial<Player>): Observable<Player> {
     return this.http.patch<Player>(`${this.apiUrl}/${id}`, data);
   }

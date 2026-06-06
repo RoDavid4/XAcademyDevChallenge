@@ -47,6 +47,18 @@ Se optó por una solución pragmática de blindaje de datos a nivel de capa de a
 - **Blindaje en Modelo (PlayerModel)**: Se aplicaron interceptores de lectura y escritura (getters y setters) en las columnas críticas. Las mutaciones convierten el flujo a la codificación requerida en tiempo real, contrarrestando la deficiencia de transporte del driver en inserciones directas (POST/PATCH) y lecturas primarias.
 - **Blindaje en Servicios (PlayersService)**: Se desarrolló el helper de pre-procesamiento fixFilterEncoding. Este método intercepta y sanitiza las búsquedas de los filtros activos del DTO antes de su delegación a las consultas de Sequelize, aislando el Patrón Repository de las correcciones de codificación derivadas del controlador.
 
+### Gestión de Datos Masivos: Importación Transaccional de CSV
+Para la carga masiva de perfiles de jugadores desde archivos externos, se diseñó un flujo robusto en el backend (`PlayersService`) que mitiga el riesgo de corrupción de datos y colisiones de IDs:
+- **Estrategia Transaccional de Base de Datos**: El procesamiento del archivo CSV se ejecuta bajo una transacción unificada de Sequelize. Si una sola línea del archivo falla en sus validaciones o contiene tipos de datos corruptos, el sistema realiza un `rollback` automático, garantizando la atomicidad de la operación (todo o nada).
+- **Resolución de Conflictos de Identidad (Upsert)**: En lugar de fallar ante registros duplicados, el algoritmo implementa una lógica de combinación inteligente (`upsert`). Si el jugador ya existe en la base de datos basándose en claves únicas, sus atributos estadísticos se actualizan con los nuevos valores del CSV; de lo contrario, se crea un nuevo registro sin romper la secuencia de autoincrementales.
+
+### Integración de Inteligencia Artificial Local y Control de Infraestructura (Ollama)
+Se integró un modelo de lenguaje (LLM) directamente en el ciclo de vida de los contenedores Docker para dotar a la plataforma de análisis predictivos año a año, resolviendo severas restricciones de hardware y privacidad:
+- **Mitigación de Desbordamiento de Memoria (OOM)**: Se seleccionó estratégicamente el modelo liviano `qwen2.5:0.5b` (350 MB) ejecutado localmente a través de Ollama. Esto garantiza la portabilidad absoluta del challenge en cualquier computadora común basada en CPU, evitando colapsos de memoria RAM sin depender de costosas APIs en la nube o placas de video (GPU) dedicadas.
+- **Ciclo de Vida e Instalación Dinámica Interactiva**: El backend de NestJS expone endpoints de control (`/api/tags` y `/api/pull`) consumidos reactivamente por el frontend en Angular. Esto permite al usuario verificar en tiempo real si el modelo está instalado y disparar la descarga de la red neuronal directamente desde la interfaz web, sin requerir comandos manuales en la consola del sistema host.
+- **Robustez en Inferencia Bajo CPU (Persistent Connections)**: Dado que el procesamiento del timeline estadístico completo bajo CPU demanda un alto tiempo de cómputo, se configuró un `AbortSignal.timeout(600000)` (10 minutos) en la llamada nativa de `fetch` dentro de `IaService`. Esto evita el error de corte prematuro `UND_ERR_HEADERS_TIMEOUT` de la librería Undici de Node.js, manteniendo la cañería síncrona abierta hasta finalizar el reporte.
+- **Anonimización Dinámica contra Falsos Positivos de Censura**: Para evadir los filtros rígidos de privacidad del modelo base ante nombres de celebridades reales (como Lionel Messi), el backend abstrae y anonimiza los datos a un perfil genérico ("Jugador de campo profesional") antes de enviarlo al prompt. Una vez obtenido el dictamen matemático puro, el servicio reinyecta dinámicamente el nombre real del jugador mediante manipulación de strings antes de enviarlo al frontend.
+
 ## Estado de Funcionalidades
 El ecosistema cuenta con los siguientes requerimientos completados y en estado operativo:
 - Grilla paginada controlada de manera transaccional desde el servidor.
@@ -56,3 +68,5 @@ El ecosistema cuenta con los siguientes requerimientos completados y en estado o
 - Exportación transaccional a formato CSV incorporando la codificación BOM \uFEFF.
 - Autenticación asimétrica basada en JSON Web Tokens y protección en capas (Guards y Roles).
 - Especificación técnica generada en tiempo real mediante Swagger (OpenAPI).
+- Importación masiva y transaccional de jugadores mediante archivos CSV con procesamiento de headers y rollback ante fallas de validación.
+- Diagnóstico predictivo de jugadores mediante un motor de IA local aislado (qwen2.5:0.5b), orquestado dinámicamente desde el Frontend (Angular) hacia el Backend (NestJS + Ollama).

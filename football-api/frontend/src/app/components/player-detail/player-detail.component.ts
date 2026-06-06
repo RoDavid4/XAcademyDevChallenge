@@ -17,6 +17,14 @@ export class PlayerDetailComponent implements OnInit {
   player: Player | null = null;
   loading = true;
   isAdmin = false;
+  
+  isAiLoading = false;
+  aiReport: string | null = null;
+  aiError: string | null = null;
+  
+  isAiModelInstalled = false;
+  isCheckingAiStatus = true;
+  isInstallingAi = false;
 
   public standardLabels = ['Ritmo', 'Tiro', 'Pase', 'Regate', 'Defensa', 'Físico'];
   public gkLabels = ['Estirada (DIV)', 'Parada (HAN)', 'Saque (KIC)', 'Reflejos (REF)', 'Velocidad (SPD)', 'Posición (POS)'];
@@ -129,6 +137,7 @@ export class PlayerDetailComponent implements OnInit {
         };
         
         this.loadTimeline(data.long_name);
+        this.checkAiStatus();
         
         this.loading = false;
       },
@@ -192,6 +201,54 @@ export class PlayerDetailComponent implements OnInit {
 
   goBack(): void {
     this.router.navigate(['/players']);
+  }
+
+  checkAiStatus(): void {
+    this.playersService.getAiStatus().subscribe({
+      next: (res) => {
+        this.isAiModelInstalled = res.installed;
+        this.isCheckingAiStatus = false;
+      },
+      error: () => {
+        this.isAiModelInstalled = false;
+        this.isCheckingAiStatus = false;
+      }
+    });
+  }
+
+  installAi(): void {
+    this.isInstallingAi = true;
+    this.aiError = null;
+    this.playersService.installAiModel().subscribe({
+      next: () => {
+        this.isAiModelInstalled = true;
+        this.isInstallingAi = false;
+      },
+      error: (err) => {
+        console.error('Error installing AI model', err);
+        this.isInstallingAi = false;
+        this.aiError = 'Ocurrió un error al intentar inicializar el modelo. Verifica que Ollama esté corriendo.';
+      }
+    });
+  }
+
+  generateAiReport(): void {
+    if (!this.player) return;
+    this.isAiLoading = true;
+    this.aiError = null;
+    this.aiReport = null;
+
+    this.playersService.generateAiAnalysis(this.player.id).subscribe({
+      next: (res) => {
+        this.aiReport = res.analysis;
+        this.isAiLoading = false;
+      },
+      error: (err) => {
+        console.error('Error generating AI report', err);
+        this.aiError = 'Ocurrió un error al intentar generar el análisis. Verifica que el motor de IA esté encendido y operativo.';
+        this.isAiLoading = false;
+      }
+    });
   }
 
   editProfile(): void {

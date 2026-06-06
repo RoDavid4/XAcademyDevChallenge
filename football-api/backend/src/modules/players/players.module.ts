@@ -15,5 +15,6 @@ import { SequelizeModule } from '@nestjs/sequelize';
       useClass: SequelizePlayerRepository,
     },
   ],
+  exports: [PlayersService],
 })
 export class PlayersModule {}

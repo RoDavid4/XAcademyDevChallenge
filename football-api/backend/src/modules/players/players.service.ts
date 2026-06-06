@@ -59,7 +59,7 @@ export class PlayersService {
     return this.playerRepository.create(data);
   }
 
-  // 1. AGREGADO: Helper interno para contrarrestar el ruido de Sequelize en los filtros
+  // Helper interno para contrarrestar el ruido de Sequelize en los filtros
   private fixFilterEncoding(filters: GetPlayersFilterDto): GetPlayersFilterDto {
     const fixedFilters = { ...filters };
 
@@ -95,7 +95,7 @@ export class PlayersService {
   }
 
   async exportPlayersCsv(filters: GetPlayersFilterDto): Promise<string> {
-    // MODIFICADO: También fixeamos los filtros acá para que la exportación respete la búsqueda
+    // Fixeamos los filtros acá para que la exportación respete la búsqueda
     const fixedFilters = this.fixFilterEncoding(filters);
     const players = await this.playerRepository.findAllForExport(fixedFilters);
     
@@ -106,7 +106,7 @@ export class PlayersService {
     ];
     
     const rows = players.map(p => {
-      // Escape strings containing commas by wrapping them in quotes
+      
       const escapeCsv = (str: string) => `"${str.replace(/"/g, '""')}"`;
 
       return [

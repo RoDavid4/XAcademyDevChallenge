@@ -82,6 +82,40 @@
     </div>
   </div>
 
+  <div *ngIf="!loading && player" class="ai-section">
+    <div class="ai-header">
+      <h3>Análisis Predictivo IA</h3>
+      
+      <ng-container *ngIf="!isCheckingAiStatus">
+        <ng-container *ngIf="isAiModelInstalled; else notInstalled">
+          <button class="btn-ai" (click)="generateAiReport()" [disabled]="isAiLoading">
+            <span *ngIf="!isAiLoading">Generar Reporte con IA</span>
+            <span *ngIf="isAiLoading" class="ai-loading">Analizando historial...</span>
+          </button>
+        </ng-container>
+        
+        <ng-template #notInstalled>
+          <button class="btn-ai-install" (click)="installAi()" [disabled]="isInstallingAi">
+            <span *ngIf="!isInstallingAi">Inicializar Componente de IA</span>
+            <span *ngIf="isInstallingAi" class="ai-loading">Descargando modelo (qwen2.5:0.5b)...</span>
+          </button>
+        </ng-template>
+      </ng-container>
+    </div>
+
+    <div *ngIf="!isCheckingAiStatus && !isAiModelInstalled" class="ai-banner">
+      <p>El componente de inteligencia artificial no se encuentra inicializado. Es necesario descargar los tensores del modelo predictivo optimizado (qwen2.5:0.5b) en el almacenamiento local para habilitar esta funcionalidad.</p>
+    </div>
+
+    <div *ngIf="aiError" class="ai-error">
+      {{ aiError }}
+    </div>
+
+    <div *ngIf="aiReport && !isAiLoading" class="ai-report-box">
+      <pre class="ai-text">{{ aiReport }}</pre>
+    </div>
+  </div>
+
   <div *ngIf="!loading && !player" class="error-state">
     <h2>Jugador no encontrado</h2>
     <p>No se pudo cargar la información del jugador solicitado.</p>

@@ -52,6 +52,14 @@ services:
       - backend
     command: npm run start -- --host 0.0.0.0
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: santex_academy_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
 
 volumes:
   db_data:
+  ollama_data:

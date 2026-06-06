@@ -15,10 +15,10 @@ const sequelizeConfig: SequelizeModuleOptions = {
   database: process.env.DB_NAME || 'test',
   models: [PlayerModel, UserModel],
   autoLoadModels: true,
-  synchronize: true, // Dejalo en true como en la Opción A para que no te tire error de tabla users
+  synchronize: true, // true como en la Opción A para que no te tire error de tabla users
   logging: false,
 
-  // CORREGIDO: Así es como el driver mysql2 acepta la colación y el charset nativo
+  // Así es como el driver mysql2 acepta la colación y el charset nativo
   dialectOptions: {
     charset: 'utf8mb4'
   },
